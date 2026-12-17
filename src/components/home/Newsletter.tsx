@@ -16,7 +16,7 @@ export function Newsletter() {
         <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-ink/10 bg-white px-6 py-12 text-center md:px-16 md:py-16">
           <Annotation className="text-leaf">nouveautés · drops · éditions limitées</Annotation>
           <h2 id="newsletter-title" className="brush-title mt-3 text-[2.6rem] sm:text-6xl">
-            Reste dans le mouvement
+            Reste dans le mouvement test deploiement auto
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-ink/70">
             Rejoins la chaîne WhatsApp TCHAKAN et reçois en premier les actualités, les nouveautés et les prochaines
