@@ -1,0 +1,79 @@
+# TCHAKAN — Boutique e-commerce
+
+Boutique streetwear TCHAKAN : catalogue, panier persistant et commande finalisée sur **WhatsApp** (aucun paiement en ligne).
+
+Stack : Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Framer Motion, Lucide.
+
+## Démarrer
+
+```bash
+npm install
+cp .env.example .env.local   # puis renseigner le numéro WhatsApp
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production
+```
+
+## À configurer avant la mise en ligne
+
+| Quoi | Où |
+| --- | --- |
+| Numéro WhatsApp (déjà réglé : +225 07 87 44 92 52) | `src/config/site.ts`, ou `.env.local` → `NEXT_PUBLIC_WHATSAPP_NUMBER` pour le remplacer |
+| URL du site (SEO, sitemap) | `.env.local` → `NEXT_PUBLIC_SITE_URL` |
+| Messages de la barre d'annonce, réseaux sociaux, e-mail, vidéos TikTok | `src/config/site.ts` |
+| Badge « Démo » sur les produits | `src/config/site.ts` → `showDemoBadges: false` |
+| Photos de campagne (hero, identité, campagne, histoire, looks communauté) | `public/images/campagne/` + `src/config/media.ts` |
+| Catalogue réel (produits, prix, stocks, tailles, couleurs, photos) | `src/data/products.ts` + `public/images/produits/` |
+| Photos des catégories | `src/data/categories.ts` |
+| Guide des tailles (mesures) | `src/app/guide-des-tailles/page.tsx` |
+| Livraison, CGV, mentions légales, confidentialité | pages dans `src/app/…` (encadrés « À compléter ») |
+
+Tant qu'une photo n'est pas fournie, le site affiche une composition graphique signalée « Photo à venir ». **Aucun produit, prix, coordonnée ni politique commerciale n'a été inventé** : le catalogue fourni est une démonstration (`isDemo: true`).
+
+### Galerie réseaux sociaux (`/galerie`)
+
+- **TikTok** : le flux officiel du profil @tchakanbyellysha est intégré (accueil et galerie) et se met à jour automatiquement.
+- **Facebook** : Facebook bloque l'intégration des photos de page, donc la galerie affiche des cartes-liens vers chaque photo. Ajoute des URL dans `facebookPosts` (`src/config/site.ts`).
+- **Photos hébergées sur le site** : dépose-les dans `public/images/campagne/` et liste-les dans `media.community` (`src/config/media.ts`). Elles s'affichent dans la galerie.
+
+### Ajouter une vidéo TikTok précise
+
+Copier l'identifiant numérique à la fin de l'URL de la vidéo (`…/video/7300000000000000000`) dans `tiktokVideoIds` (`src/config/site.ts`). Les vidéos se chargent au clic.
+
+## Parcours de commande
+
+1. Fiche produit : choix de la couleur, de la taille (obligatoire si applicable) et de la quantité.
+2. « Ajouter au panier » ouvre le panier, et « Commander sur WhatsApp » mène à la page `/commande`.
+3. Panier : quantités, suppression, sous-total, total estimé. Il est conservé dans `localStorage` (clé `tchakan-cart-v1`) et les prix sont toujours relus dans le catalogue.
+4. `/commande` : nom, téléphone, ville, quartier, adresse, informations complémentaires, puis une case de confirmation obligatoire.
+5. Le message structuré est généré (`src/lib/whatsapp.ts`) et WhatsApp s'ouvre via `https://wa.me/NUMERO?text=MESSAGE_ENCODE`.
+6. Le site précise que la commande **n'est pas confirmée** tant que l'équipe ne l'a pas validée sur WhatsApp.
+
+La newsletter et le formulaire de contact passent aussi par WhatsApp, faute de service e-mail branché (voir les commentaires dans `src/components/home/Newsletter.tsx`).
+
+## Structure
+
+```
+src/
+├── app/                  pages (accueil, boutique, fiche produit, commande, histoire, pages d'aide, sitemap, robots)
+├── components/
+│   ├── layout/           Navbar, AnnouncementBar, SearchOverlay, Footer, WhatsAppButton
+│   ├── home/             HeroSection, IdentitySection, CollectionSection, CommunitySection, Newsletter…
+│   ├── shop/             ProductCard, ProductGrid, ShopView (filtres, tri, recherche, « voir plus »)
+│   ├── product/          ProductDetails (galerie, variantes, accordéons)
+│   ├── cart/             CartDrawer, CheckoutForm, QuantityInput, CartToast
+│   └── ui/               Visual (photo ou visuel provisoire), Brand (logo, traits manuscrits), Reveal…
+├── config/               site.ts (paramètres), media.ts (photos de campagne)
+├── context/              CartContext (panier + localStorage)
+├── data/                 types, products (démo), categories
+└── lib/                  catalog (accès aux données), whatsapp (message + lien), format
+```
+
+**Back-office futur :** seul `src/lib/catalog.ts` lit les données. Pour brancher un CMS ou une API, il suffit de remplacer ces fonctions.
+
+## Identité visuelle
+
+- Titres : **Permanent Marker** (lettering au feutre et au pinceau), réservé aux titres et aux courtes annotations.
+- Textes et interface : **Space Grotesk**.
+- Palette : vert forêt `#245B37`, vert naturel `#397A45`, sauge `#A8BD8C`, vert clair `#D6E4BE`, blanc cassé `#F7F5ED`, noir `#171A17` (voir `src/app/globals.css`).
+
+L'ancien site statique de départ est archivé dans `_ancien-site-statique/`.
