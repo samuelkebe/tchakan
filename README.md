@@ -39,6 +39,12 @@ Tant qu'une photo n'est pas fournie, le site affiche une composition graphique s
 
 Copier l'identifiant numérique à la fin de l'URL de la vidéo (`…/video/7300000000000000000`) dans `tiktokVideoIds` (`src/config/site.ts`). Les vidéos se chargent au clic.
 
+## Déploiement (CI/CD)
+
+- **CD — Vercel** : le projet Vercel `tchakan` est relié au dépôt GitHub. Chaque push sur `main` est déployé en production automatiquement ; chaque autre branche ou pull request obtient une URL de prévisualisation. Si le build échoue, la version en ligne reste inchangée.
+- **CI — GitHub Actions** (`.github/workflows/ci.yml`) : à chaque push sur `main` et à chaque pull request, vérification des types (`npm run lint`) puis build (`npm run build`). Résultat dans l'onglet **Actions** du dépôt.
+- Variables d'environnement de production (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_SITE_URL`) : à définir dans Vercel → Settings → Environment Variables.
+
 ## Parcours de commande
 
 1. Fiche produit : choix de la couleur, de la taille (obligatoire si applicable) et de la quantité.
