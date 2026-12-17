@@ -43,6 +43,7 @@ Copier l'identifiant numérique à la fin de l'URL de la vidéo (`…/video/7300
 
 - **CD — Vercel** : le projet Vercel `tchakan` est relié au dépôt GitHub. Chaque push sur `main` est déployé en production automatiquement ; chaque autre branche ou pull request obtient une URL de prévisualisation. Si le build échoue, la version en ligne reste inchangée.
 - **CI — GitHub Actions** (`.github/workflows/ci.yml`) : à chaque push sur `main` et à chaque pull request, vérification des types (`npm run lint`) puis build (`npm run build`). Résultat dans l'onglet **Actions** du dépôt.
+- **Maintenance pendant le déploiement** (`.github/workflows/maintenance.yml` + `src/proxy.ts`) : au push sur `main`, l'interrupteur `maintenance` de l'Edge Config Vercel `tchakan-maintenance` passe à `true` et toutes les pages affichent « En cours de maintenance » (`src/app/maintenance/`). Il repasse à `false` dès que Vercel a fini (même en cas d'échec). Nécessite le secret GitHub `VERCEL_TOKEN`. Pour une maintenance manuelle : Vercel → Storage → Edge Config → `tchakan-maintenance` → `maintenance` à `true` (puis `false`).
 - Variables d'environnement de production (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_SITE_URL`) : à définir dans Vercel → Settings → Environment Variables.
 
 ## Parcours de commande

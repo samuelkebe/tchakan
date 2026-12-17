@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { BrushUnderline } from "@/components/ui/Brand";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 
 export default function NotFound() {
   return (
+    <SiteChrome>
     <section className="container-x flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
       <p className="relative font-brush text-[7rem] leading-none text-forest md:text-[10rem]">
         404
@@ -15,5 +17,6 @@ export default function NotFound() {
         <Link href="/" className="btn btn-outline-dark">Retour à l&apos;accueil</Link>
       </div>
     </section>
+    </SiteChrome>
   );
 }

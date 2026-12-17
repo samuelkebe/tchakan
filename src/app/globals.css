@@ -172,3 +172,8 @@ html[data-intro="seen"] #intro-splash { display: none; }
 html:not([data-intro="seen"]) [data-intro-target] { opacity: 0; animation: intro-target-failsafe 0s 7s forwards; }
 @keyframes intro-failsafe { to { visibility: hidden; pointer-events: none; } }
 @keyframes intro-target-failsafe { to { opacity: 1; } }
+
+/* Page de maintenance : le symbole tourne lentement (demi-tour, il est symétrique). */
+.maintenance-spin { animation: maintenance-spin 6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes maintenance-spin { 0%, 35% { transform: rotate(0deg); } 50%, 85% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .maintenance-spin { animation: none; } }

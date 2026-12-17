@@ -1,0 +1,101 @@
+# Mode maintenance automatique pendant chaque déploiement en production.
+#
+# Au push sur main :
+#   1. l'interrupteur « maintenance » de l'Edge Config Vercel passe à true
+#      → toutes les pages affichent « En cours de maintenance » (voir src/proxy.ts) ;
+#   2. on attend que Vercel ait fini de déployer ce commit (réussi, échoué ou annulé) ;
+#   3. l'interrupteur repasse à false, quoi qu'il arrive (même si une étape échoue).
+#
+# Prérequis : secret GitHub VERCEL_TOKEN (Settings → Secrets and variables → Actions).
+# Sans ce secret, le workflow ne fait rien et le site reste accessible pendant les déploiements.
+name: Maintenance pendant le déploiement
+
+on:
+  push:
+    branches: [main]
+
+# Les pushes rapprochés sont traités l'un après l'autre, sans en annuler.
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+
+env:
+  VERCEL_TEAM_ID: team_hytGrFSPxINjPzAJmQdkgGtn
+  VERCEL_PROJECT_ID: prj_SHFlOSDiG8ZTBxk0ICR6gD3hvGtN
+  EDGE_CONFIG_ID: ecfg_gvxsglgma1arthguuxdateytus31
+
+jobs:
+  maintenance:
+    name: Maintenance pendant le déploiement
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Vérifier le jeton Vercel
+        id: token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::Secret VERCEL_TOKEN absent : le mode maintenance automatique est désactivé."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Activer la maintenance
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          curl -fsS -X PATCH \
+            "https://api.vercel.com/v1/edge-config/$EDGE_CONFIG_ID/items?teamId=$VERCEL_TEAM_ID" \
+            -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+            -d '{"items":[{"operation":"upsert","key":"maintenance","value":true}]}'
+          echo
+          echo "Maintenance activée pour le commit $GITHUB_SHA"
+
+      - name: Attendre la fin du déploiement Vercel
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          api="https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&teamId=$VERCEL_TEAM_ID&target=production&limit=20"
+          start=$(date +%s)
+          while true; do
+            elapsed=$(( $(date +%s) - start ))
+            state=$(curl -fsS "$api" -H "Authorization: Bearer $VERCEL_TOKEN" \
+              | jq -r --arg sha "$GITHUB_SHA" '[.deployments[] | select(.meta.githubCommitSha == $sha)][0].state // "ABSENT"')
+            echo "[$elapsed s] déploiement de ${GITHUB_SHA:0:7} : $state"
+            case "$state" in
+              READY)
+                sleep 5 # le temps que l'adresse de production bascule sur la nouvelle version
+                echo "Déploiement terminé."
+                exit 0 ;;
+              ERROR|CANCELED)
+                echo "::warning::Le déploiement Vercel s'est terminé avec l'état $state : l'ancienne version reste en ligne."
+                exit 0 ;;
+              ABSENT)
+                if [ "$elapsed" -gt 300 ]; then
+                  echo "::warning::Aucun déploiement Vercel trouvé pour ce commit après 5 min."
+                  exit 0
+                fi ;;
+            esac
+            if [ "$elapsed" -gt 1200 ]; then
+              echo "::error::Le déploiement dure depuis plus de 20 min."
+              exit 1
+            fi
+            sleep 10
+          done
+
+      - name: Désactiver la maintenance
+        if: always() && steps.token.outputs.ok == 'true'
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS -X PATCH \
+              "https://api.vercel.com/v1/edge-config/$EDGE_CONFIG_ID/items?teamId=$VERCEL_TEAM_ID" \
+              -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+              -d '{"items":[{"operation":"upsert","key":"maintenance","value":false}]}'; then
+              echo
+              echo "Maintenance désactivée : le site est de nouveau accessible."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Impossible de désactiver la maintenance : le faire à la main dans Vercel → Storage → Edge Config → tchakan-maintenance."
+          exit 1
