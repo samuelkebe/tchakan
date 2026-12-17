@@ -1,36 +1,15 @@
-"use client";
-
-import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { buildWhatsAppUrl, openWhatsApp } from "@/lib/whatsapp";
+import { ArrowUpRight, BellRing, Sparkles } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { Annotation } from "@/components/ui/Brand";
+import { WhatsAppIcon } from "@/components/ui/Icons";
 
-/**
- * Inscription aux actualités.
- * Aucun service d'e-mailing n'est encore branché : l'inscription est transmise
- * à TCHAKAN par WhatsApp. Pour brancher un outil (Brevo, Mailchimp…), remplacer
- * la fonction onSubmit par un appel à son API.
- */
+const perks = [
+  { icon: Sparkles, label: "Nouveautés en avant-première" },
+  { icon: BellRing, label: "Alertes drops & éditions limitées" },
+];
+
+/** « Reste dans le mouvement » : invitation à rejoindre la chaîne WhatsApp TCHAKAN. */
 export function Newsletter() {
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
-
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
-      setError("Merci d'indiquer une adresse e-mail valide.");
-      return;
-    }
-    setError("");
-    openWhatsApp(
-      buildWhatsAppUrl(
-        `Bonjour TCHAKAN !\n\nJe souhaite recevoir vos actualités, nouveautés et prochaines collections.\n\nMon e-mail : ${email.trim()}`,
-      ),
-    );
-    setSent(true);
-  }
-
   return (
     <section className="paper py-20 md:py-28" aria-labelledby="newsletter-title">
       <div className="container-x">
@@ -40,37 +19,28 @@ export function Newsletter() {
             Reste dans le mouvement
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-ink/70">
-            Reçois en premier les actualités, les nouveautés et les prochaines collections TCHAKAN.
+            Rejoins la chaîne WhatsApp TCHAKAN et reçois en premier les actualités, les nouveautés et les prochaines
+            collections, directement sur ton téléphone.
           </p>
-          <form onSubmit={onSubmit} noValidate className="mx-auto mt-8 flex max-w-lg flex-col gap-3 sm:flex-row">
-            <label htmlFor="newsletter-email" className="sr-only">
-              Adresse e-mail
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ton@email.com"
-              aria-invalid={!!error}
-              aria-describedby="newsletter-msg"
-              className="input flex-1 rounded-full px-5"
-            />
-            <button type="submit" className="btn btn-primary shrink-0">
-              S&apos;inscrire <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-          <p id="newsletter-msg" className="mt-3 min-h-5 text-sm" role="status">
-            {error ? (
-              <span className="text-red-700">{error}</span>
-            ) : sent ? (
-              <span className="text-forest">Envoie le message WhatsApp qui vient de s&apos;ouvrir pour confirmer ton inscription.</span>
-            ) : (
-              <span className="text-ink/50">Ta demande d&apos;inscription est envoyée à TCHAKAN via WhatsApp.</span>
-            )}
-          </p>
+
+          <ul className="mx-auto mt-7 flex max-w-2xl flex-wrap justify-center gap-2">
+            {perks.map(({ icon: Icon, label }) => (
+              <li key={label} className="inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2 text-xs font-semibold text-ink/80">
+                <Icon className="h-3.5 w-3.5 text-leaf" /> {label}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={siteConfig.social.whatsappChannel}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp mt-8 min-h-14 px-8 text-[0.82rem]"
+          >
+            <WhatsAppIcon className="h-5 w-5" /> Rejoindre la chaîne WhatsApp
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+          <p className="mt-3 text-sm text-ink/50">Gratuit : tu peux quitter la chaîne à tout moment.</p>
         </div>
       </div>
     </section>

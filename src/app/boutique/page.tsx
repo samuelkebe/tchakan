@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ShopView } from "@/components/shop/ShopView";
+import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 export const metadata: Metadata = {
   title: "Boutique",
@@ -16,6 +17,7 @@ export default function ShopPage() {
       <Suspense fallback={<div className="container-x min-h-[60vh]" />}>
         <ShopView />
       </Suspense>
+      <IdentitySpotlight slot="boutique" tone="paper" className="mt-20" />
     </>
   );
 }

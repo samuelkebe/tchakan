@@ -79,6 +79,17 @@ export function Footer() {
       </div>
       <div className="container-x relative z-[2] flex flex-col gap-3 border-t border-cream/10 py-6 text-xs text-cream/50 md:flex-row md:items-center md:justify-between">
         <p>© {new Date().getFullYear()} TCHAKAN. Tous droits réservés.</p>
+        <p>
+          Powered by{" "}
+          <a
+            href="https://porfolio-samuelkebe.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-cream/75 underline-offset-4 transition-colors hover:text-sage hover:underline"
+          >
+            Samuel Kébé
+          </a>
+        </p>
         <p className="eyebrow text-[0.62rem] text-cream/60">{siteConfig.motto}</p>
       </div>
     </footer>

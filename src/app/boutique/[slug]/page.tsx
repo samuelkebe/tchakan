@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { SectionHeading } from "@/components/ui/Brand";
+import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -56,6 +57,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ProductDetails product={product} />
+      <IdentitySpotlight slot="produit" tone="paper" />
       {related.length > 0 && (
         <section className="border-t border-ink/10 bg-white py-20" aria-labelledby="related-title">
           <div className="container-x">

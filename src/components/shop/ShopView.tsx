@@ -134,7 +134,7 @@ export function ShopView() {
   return (
     <div className="container-x pb-24">
       {/* Barre d'outils */}
-      <div className="sticky top-16 z-20 -mx-5 mb-8 flex items-center gap-2 border-b border-ink/10 bg-cream/95 px-5 py-3 backdrop-blur md:top-20 md:mx-0 md:px-0">
+      <div className="sticky top-[68px] z-20 -mx-5 mb-8 flex items-center gap-2 border-b border-ink/10 bg-cream/95 px-5 py-3 backdrop-blur md:mx-0 md:px-0">
         <div className="relative flex-1 md:max-w-sm">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden />
           <label htmlFor="shop-search" className="sr-only">
@@ -175,12 +175,12 @@ export function ShopView() {
         </select>
       </div>
 
-      {hasDemo && siteConfig.showDemoBadges && (
-        <p className="mb-8 rounded-2xl border border-dashed border-ink/25 bg-white/60 px-4 py-3 text-sm text-ink/70">
-          <strong>Catalogue de démonstration</strong> : produits, prix et stocks sont des exemples à remplacer par le
-          catalogue réel (fichier <code className="text-xs">src/data/products.ts</code>).
-        </p>
-      )}
+      {/*{hasDemo && siteConfig.showDemoBadges && (*/}
+      {/*  <p className="mb-8 rounded-2xl border border-dashed border-ink/25 bg-white/60 px-4 py-3 text-sm text-ink/70">*/}
+      {/*    <strong>Catalogue de démonstration</strong> : produits, prix et stocks sont des exemples à remplacer par le*/}
+      {/*    catalogue réel (fichier <code className="text-xs">src/data/products.ts</code>).*/}
+      {/*  </p>*/}
+      {/*)}*/}
 
       <div className="grid gap-10 lg:grid-cols-[14rem_1fr]">
         <aside className="hidden lg:block" aria-label="Filtres">

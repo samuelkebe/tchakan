@@ -33,7 +33,7 @@ function validate(v: CustomerInfo): Partial<Record<Field, string>> {
 }
 
 export function CheckoutForm() {
-  const { lines, subtotal, hydrated, openCart, clear } = useCart();
+  const { lines, groups, subtotal, hydrated, openCart, clear } = useCart();
   const [values, setValues] = useState<CustomerInfo>(empty);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [confirmed, setConfirmed] = useState(false);
@@ -258,33 +258,50 @@ export function CheckoutForm() {
             </button>
           </div>
           <ul className="mt-6 divide-y divide-cream/10">
-            {lines.map((l) => (
-              <li key={l.key} className="flex gap-4 py-4">
-                <div className="relative shrink-0">
-                  <Visual
-                    src={l.product.images[0]}
-                    alt={l.product.name}
-                    kind={l.product.category}
-                    tone="mist"
-                    productColor={l.product.colors.find((c) => c.name === l.color)?.hex}
-                    showLabel={false}
-                    sizes="64px"
-                    className="h-20 w-16 rounded-xl"
-                  />
-                  <span className="absolute -right-2 -top-2 z-[3] grid h-6 min-w-6 place-items-center rounded-full bg-sage px-1 text-xs font-bold text-ink">
-                    {l.quantity}
-                  </span>
+            {groups.map((g) => (
+              <li key={g.product.id} className="py-4">
+                <div className="flex gap-4">
+                  <div className="relative shrink-0">
+                    <Visual
+                      src={g.product.images[0]}
+                      alt={g.product.name}
+                      kind={g.product.category}
+                      tone="mist"
+                      productColor={g.product.colors.find((c) => c.name === g.lines[0]?.color)?.hex}
+                      showLabel={false}
+                      sizes="64px"
+                      className="h-20 w-16 rounded-xl"
+                    />
+                    <span className="absolute -right-2 -top-2 z-[3] grid h-6 min-w-6 place-items-center rounded-full bg-sage px-1 text-xs font-bold text-ink">
+                      {g.quantity}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold uppercase leading-snug">{g.product.name}</p>
+                    <p className="mt-1 text-xs text-cream/60">Prix unitaire : <span className="whitespace-nowrap">{formatPrice(g.product.price)}</span></p>
+                  </div>
+                  <p className="shrink-0 font-semibold tabular-nums">{formatPrice(g.subtotal)}</p>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold leading-snug">{l.product.name}</p>
-                  <p className="mt-1 text-xs text-cream/60">
-                    {[l.size && `Taille ${l.size}`, l.color && `Couleur ${l.color}`].filter(Boolean).join(" · ") || "Modèle unique"}
-                  </p>
-                  <p className="mt-1 text-xs text-cream/60">
-                    {l.quantity} × {formatPrice(l.product.price)}
-                  </p>
-                </div>
-                <p className="shrink-0 font-semibold">{formatPrice(l.lineTotal)}</p>
+                {(g.product.colors.length > 0 || g.product.sizes.length > 0) && (
+                  <table className="mt-3 w-full text-xs">
+                    <thead className="text-left text-[0.62rem] uppercase tracking-[0.12em] text-cream/45">
+                      <tr>
+                        {g.product.colors.length > 0 && <th className="pb-1 font-semibold">Couleur</th>}
+                        {g.product.sizes.length > 0 && <th className="pb-1 font-semibold">Taille</th>}
+                        <th className="pb-1 text-right font-semibold">Quantité</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-cream/85">
+                      {g.lines.map((l) => (
+                        <tr key={l.key} className="border-t border-cream/10">
+                          {g.product.colors.length > 0 && <td className="py-1.5">{l.color}</td>}
+                          {g.product.sizes.length > 0 && <td className="py-1.5">{l.size}</td>}
+                          <td className="py-1.5 text-right tabular-nums">{l.quantity}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </li>
             ))}
           </ul>

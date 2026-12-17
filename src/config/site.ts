@@ -39,6 +39,8 @@ export const siteConfig = {
     // À COMPLÉTER : laisser vide pour masquer le lien.
     instagram: "",
     facebook: "https://www.facebook.com/tchakanbyellyshacollection",
+    /** Chaîne WhatsApp (actualités, nouveautés, drops). */
+    whatsappChannel: "https://www.whatsapp.com/channel/0029VbBFrDZBPzjfsjoT791C",
   },
 
   /**
@@ -69,6 +71,7 @@ export const navLinks = [
   { href: "/", label: "Accueil" },
   { href: "/boutique", label: "Boutique" },
   { href: "/collections", label: "Collections" },
+  { href: "/identites", label: "Nos identités" },
   { href: "/galerie", label: "Galerie" },
   { href: "/notre-histoire", label: "Notre histoire" },
   { href: "/contact", label: "Contact" },

@@ -4,6 +4,7 @@ import { media } from "@/config/media";
 import { Visual } from "@/components/ui/Visual";
 import { Reveal } from "@/components/ui/Reveal";
 import { Annotation, BrushCircle, BrushUnderline } from "@/components/ui/Brand";
+import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 export const metadata: Metadata = {
   title: "Notre histoire",
@@ -155,6 +156,7 @@ export default function StoryPage() {
           </Reveal>
         </div>
       </section>
+      <IdentitySpotlight slot="notre-histoire" tone="paper" />
     </>
   );
 }

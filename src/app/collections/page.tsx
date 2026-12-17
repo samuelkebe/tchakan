@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CollectionSection } from "@/components/home/CollectionSection";
 import { NewArrivalsSection } from "@/components/home/HomeSections";
+import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 export const metadata: Metadata = {
   title: "Collections",
@@ -20,6 +21,7 @@ export default function CollectionsPage() {
       <div className="-mt-16">
         <CollectionSection showHeading={false} />
       </div>
+      <IdentitySpotlight slot="collections" tone="ink" />
       <NewArrivalsSection />
     </>
   );

@@ -7,6 +7,7 @@ import { FacebookIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import { PhotoGallery } from "@/components/social/PhotoGallery";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { FacebookPostCard, TikTokProfileEmbed, TikTokVideoEmbed } from "@/components/social/SocialEmbeds";
+import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 export const metadata: Metadata = {
   title: "Galerie",
@@ -85,6 +86,7 @@ export default function GalleryPage() {
         )}
 
       </div>
+      <IdentitySpotlight slot="galerie" tone="paper" />
     </>
   );
 }

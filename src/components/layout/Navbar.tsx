@@ -65,10 +65,10 @@ export function Navbar() {
           </div>
 
           <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
-            <Logo />
+            <Logo introTarget />
           </div>
 
-          <ul className="hidden items-center gap-5 lg:flex xl:gap-8">
+          <ul className="hidden items-center gap-4 lg:flex xl:gap-7">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link
@@ -111,7 +111,7 @@ export function Navbar() {
                 </span>
               )}
             </button>
-            <Link href="/boutique" className="btn btn-primary ml-2 hidden min-h-0 px-5 py-3 text-[0.72rem] md:inline-flex">
+            <Link href="/boutique" className="btn btn-primary ml-2 hidden min-h-0 px-5 py-3 text-[0.72rem] md:inline-flex lg:hidden xl:inline-flex">
               Commander
             </Link>
           </div>

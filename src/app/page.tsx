@@ -5,6 +5,7 @@ import { CampaignSection, NewArrivalsSection } from "@/components/home/HomeSecti
 import { CommunitySection } from "@/components/home/CommunitySection";
 import { Newsletter } from "@/components/home/Newsletter";
 import { siteConfig } from "@/config/site";
+import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 export default function HomePage() {
   const jsonLd = {
@@ -23,6 +24,7 @@ export default function HomePage() {
       <CollectionSection />
       <NewArrivalsSection />
       <CampaignSection />
+      <IdentitySpotlight slot="accueil" tone="paper" />
       <CommunitySection />
       <Newsletter />
     </>

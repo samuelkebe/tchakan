@@ -28,22 +28,38 @@ export function isWhatsAppConfigured(): boolean {
   return siteConfig.whatsappNumber.length >= 8;
 }
 
-/** Génère le message de commande structuré (gras WhatsApp avec *…*). */
+/** Regroupe les lignes par article (même nom + même prix), dans l'ordre d'apparition. */
+export function groupOrderLines(lines: OrderLine[]) {
+  const map = new Map<string, { name: string; unitPrice: number; variants: OrderLine[] }>();
+  for (const l of lines) {
+    const k = `${l.name}|${l.unitPrice}`;
+    const g = map.get(k) ?? { name: l.name, unitPrice: l.unitPrice, variants: [] };
+    g.variants.push(l);
+    map.set(k, g);
+  }
+  return [...map.values()];
+}
+
+/** Génère le message de commande structuré (gras WhatsApp avec *…*), une ligne par variante. */
 export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo): string {
   const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
 
-  const items = lines
-    .map((l) => {
-      const rows = [`- Produit : ${l.name}`, `- Quantité : ${l.quantity}`];
-      if (l.size) rows.push(`- Taille : ${l.size}`);
-      if (l.color) rows.push(`- Couleur : ${l.color}`);
-      if (l.quantity > 1) {
-        rows.push(`- Prix unitaire : ${formatPrice(l.unitPrice)}`);
-        rows.push(`- Sous-total : ${formatPrice(l.unitPrice * l.quantity)}`);
-      } else {
-        rows.push(`- Prix : ${formatPrice(l.unitPrice)}`);
-      }
-      return rows.join("\n");
+  const items = groupOrderLines(lines)
+    .map((g) => {
+      const qty = g.variants.reduce((s, v) => s + v.quantity, 0);
+      const variants = g.variants.map((v) => {
+        const parts = [v.color, v.size && `Taille ${v.size}`].filter(Boolean);
+        return `- ${parts.length ? parts.join(" — ") + " — " : ""}Quantité : ${v.quantity}`;
+      });
+      return [
+        `*ARTICLE : ${g.name.toUpperCase()}*`,
+        "",
+        ...variants,
+        "",
+        `Prix unitaire : ${formatPrice(g.unitPrice)}`,
+        `Quantité totale : ${qty}`,
+        `Sous-total : ${formatPrice(g.unitPrice * qty)}`,
+      ].join("\n");
     })
     .join("\n\n");
 
@@ -61,8 +77,6 @@ export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo): s
     "",
     "Je souhaite passer une commande.",
     "",
-    "*RÉCAPITULATIF DE MA COMMANDE*",
-    "",
     items,
     "",
     `*TOTAL ESTIMÉ : ${formatPrice(total)}*`,
@@ -72,7 +86,7 @@ export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo): s
     "",
     client.join("\n"),
     "",
-    "Merci de me confirmer la disponibilité des articles et les modalités de livraison.",
+    "Merci de confirmer la disponibilité des articles et les modalités de livraison.",
   ].join("\n");
 }
 

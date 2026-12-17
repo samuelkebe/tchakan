@@ -1,20 +1,37 @@
 import Link from "next/link";
 import { cn } from "@/lib/format";
+import { TchakanMark } from "./TchakanMark";
 
-/** Logo texte TCHAKAN en lettering pinceau. Remplaçable par un fichier logo plus tard. */
-export function Logo({ className, tone = "ink" }: { className?: string; tone?: "ink" | "cream" }) {
+/**
+ * Logo TCHAKAN : symbole (spirales) + nom en lettering marqueur, comme le logo de la marque.
+ * `introTarget` : point d'arrivée du logo de l'écran d'ouverture (logo de la navbar).
+ */
+export function Logo({
+  className,
+  tone = "ink",
+  introTarget = false,
+}: {
+  className?: string;
+  tone?: "ink" | "cream";
+  introTarget?: boolean;
+}) {
   return (
     <Link
       href="/"
       aria-label="TCHAKAN, retour à l'accueil"
       className={cn(
-        "group relative inline-flex items-baseline font-brush text-[1.65rem] leading-none tracking-tight md:text-[1.9rem]",
+        "group relative inline-flex items-center gap-2 leading-none md:gap-2.5",
         tone === "cream" ? "text-cream" : "text-ink",
         className,
       )}
     >
-      <span className="inline-block -rotate-2 transition-transform duration-300 group-hover:rotate-0">TCHAKAN</span>
-      <BrushUnderline className="absolute -bottom-1.5 left-0 h-2 w-full text-leaf" />
+      <span data-intro-target={introTarget ? "mark" : undefined} className="inline-flex">
+        <TchakanMark className="h-9 w-9 transition-transform duration-700 ease-out group-hover:rotate-180 md:h-10 md:w-10" />
+      </span>
+      <span data-intro-target={introTarget ? "word" : undefined} className="relative font-brush text-[1.45rem] tracking-tight md:text-[1.7rem]">
+        TCHAKAN
+        <span className="absolute -right-2.5 -top-0.5 font-sans text-[0.5rem] font-bold md:-right-3">®</span>
+      </span>
     </Link>
   );
 }

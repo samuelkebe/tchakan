@@ -37,7 +37,14 @@ export interface Product {
   sizes: string[];
   /** Tableau vide = couleur unique. */
   colors: ProductColor[];
+  /** Stock total du produit (toutes variantes confondues). */
   stock: number;
+  /**
+   * Combinaisons indisponibles (facultatif). Une entrée sans taille bloque la couleur entière,
+   * une entrée sans couleur bloque la taille dans toutes les couleurs.
+   * Ex. : [{ color: "Noir", size: "XXL" }]
+   */
+  unavailableVariants?: { color?: string; size?: string }[];
   /** Statut de publication : un produit non publié n'apparaît nulle part. */
   published: boolean;
   /** Statut promotionnel. */

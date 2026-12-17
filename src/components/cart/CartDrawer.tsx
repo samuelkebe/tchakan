@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ShoppingBag, Trash2, X } from "lucide-react";
+import { ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
-import { Visual } from "@/components/ui/Visual";
 import { WhatsAppIcon } from "@/components/ui/Icons";
-import { QuantityInput } from "./QuantityInput";
+import { CartGroupItem } from "./CartGroupItem";
 
 export function CartDrawer() {
-  const { isOpen, closeCart, lines, subtotal, count, setQuantity, removeItem } = useCart();
+  const { isOpen, closeCart, groups, subtotal, count } = useCart();
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -63,7 +62,7 @@ export function CartDrawer() {
               </button>
             </header>
 
-            {lines.length === 0 ? (
+            {groups.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
                 <div className="grid h-20 w-20 place-items-center rounded-full bg-mist">
                   <ShoppingBag className="h-8 w-8 text-forest" />
@@ -77,52 +76,8 @@ export function CartDrawer() {
             ) : (
               <>
                 <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-5">
-                  {lines.map((l) => (
-                    <li key={l.key} className="flex gap-4 py-5">
-                      <Link href={`/boutique/${l.product.slug}`} onClick={closeCart} className="shrink-0">
-                        <Visual
-                          src={l.product.images[0]}
-                          alt={l.product.name}
-                          kind={l.product.category}
-                          tone="mist"
-                          productColor={l.product.colors.find((c) => c.name === l.color)?.hex}
-                          showLabel={false}
-                          sizes="96px"
-                          className="h-28 w-22 rounded-xl"
-                        />
-                      </Link>
-                      <div className="flex min-w-0 flex-1 flex-col">
-                        <div className="flex items-start justify-between gap-2">
-                          <Link href={`/boutique/${l.product.slug}`} onClick={closeCart} className="font-semibold leading-snug hover:text-forest">
-                            {l.product.name}
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => removeItem(l.key)}
-                            className="-mr-2 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink/50 hover:bg-ink/5 hover:text-ink"
-                            aria-label={`Retirer ${l.product.name} du panier`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                        <p className="mt-1 text-xs text-ink/60">
-                          {[l.size && `Taille ${l.size}`, l.color].filter(Boolean).join(" · ") || "Modèle unique"}
-                        </p>
-                        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-                          <QuantityInput
-                            size="sm"
-                            value={l.quantity}
-                            max={l.product.stock}
-                            onChange={(n) => setQuantity(l.key, n)}
-                            label={`Quantité de ${l.product.name}`}
-                          />
-                          <p className="text-right">
-                            <span className="block font-bold">{formatPrice(l.lineTotal)}</span>
-                            {l.quantity > 1 && <span className="text-xs text-ink/50">{formatPrice(l.product.price)} / pièce</span>}
-                          </p>
-                        </div>
-                      </div>
-                    </li>
+                  {groups.map((g) => (
+                    <CartGroupItem key={g.product.id} group={g} onNavigate={closeCart} />
                   ))}
                 </ul>
 
