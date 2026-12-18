@@ -19,6 +19,7 @@ import org.tchakan.domain.ports.driver.order.OrderPort;
 import org.tchakan.domain.requestmodel.inventory.StockMovementRequest;
 import org.tchakan.domain.requestmodel.order.CreateOrderRequest;
 import org.tchakan.domain.requestmodel.order.UpdateOrderStatusRequest;
+import org.tchakan.domain.requestmodel.order.WebsiteOrderRequest;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -70,6 +71,24 @@ public class OrderService implements OrderPort, OrderConfirmationPort {
         });
         order.recalculateTotal();
         return orderRepository.save(order);
+    }
+
+    @Override
+    public Order placeWebsiteOrder(WebsiteOrderRequest request) {
+        String phone = request.phone().replaceAll("[\\s.\\-()]", "");
+        Customer customer = customerRepository.findByPhone(phone).orElseGet(Customer::new);
+        customer.setPhone(phone);
+        customer.setName(request.fullName().trim());
+        customer.setCity(request.city().trim());
+        if (request.district() != null && !request.district().isBlank()) {
+            customer.setDistrict(request.district().trim());
+        }
+        if (request.address() != null && !request.address().isBlank()) {
+            customer.setAddress(request.address().trim());
+        }
+        Customer saved = customerRepository.save(customer);
+        String notes = request.notes() == null || request.notes().isBlank() ? null : request.notes().trim();
+        return createOrder(new CreateOrderRequest(saved.getId(), request.items(), notes));
     }
 
     @Override

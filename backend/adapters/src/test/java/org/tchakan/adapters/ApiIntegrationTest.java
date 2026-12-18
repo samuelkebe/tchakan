@@ -105,7 +105,19 @@ class ApiIntegrationTest {
         assertThat(stock(token, variantId)).isEqualTo(5);
 
         mvc.perform(get("/api/v1/public/products").param("category", "casquettes"))
-                .andExpect(jsonPath("$[0].slug").value("casquette-vibe-ete"));
+                .andExpect(jsonPath("$[0].slug").value("casquette-vibe-ete"))
+                .andExpect(jsonPath("$[0].categorySlug").value("casquettes"))
+                .andExpect(jsonPath("$[0].stock").value(5))
+                .andExpect(jsonPath("$[0].variants[0].stock").value(5));
+
+        // Commande du site public, sans jeton : le client est créé à partir de son téléphone
+        mvc.perform(post("/api/v1/public/orders").contentType(MediaType.APPLICATION_JSON).content("""
+                {"fullName":"Koffi Yao","phone":"07 11 22 33 44","city":"Abidjan","district":"Yopougon",
+                 "items":[{"variantId":%d,"quantity":1}]}
+                """.formatted(variantId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.orderNumber").isNotEmpty())
+                .andExpect(jsonPath("$.totalAmount").value(10000.0));
 
         // Client puis commande : prix relu dans le catalogue
         String customer = body(mvc.perform(auth(post("/api/v1/customers"), token).content("""
