@@ -1,4 +1,4 @@
-/** Slug de catégorie (ex. « casquettes ») : la liste vient du catalogue (API ou démo). */
+/** Slug de catégorie (ex. « casquettes ») : la liste vient de l'API. */
 export type CategorySlug = string;
 
 export interface Category {
@@ -53,8 +53,6 @@ export interface Product {
   badge?: ProductBadge;
   /** Date d'ajout (ISO), utilisée pour le tri « Nouveautés ». */
   createdAt: string;
-  /** true = donnée de démonstration à remplacer. */
-  isDemo: boolean;
   /**
    * Catalogue de l'API uniquement : id de la variante pour chaque combinaison,
    * clé `couleur|taille` (voir variantKey dans src/lib/variants.ts).

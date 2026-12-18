@@ -2,10 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { Category, Product } from "@/data/types";
-import type { CatalogSource } from "@/lib/catalog-source";
 
 export interface CatalogValue {
-  source: CatalogSource;
   products: Product[];
   categories: Category[];
 }

@@ -1,27 +1,25 @@
 import { cache } from "react";
 import { connection } from "next/server";
-import { products as demoProducts } from "@/data/products";
-import { categories as demoCategories } from "@/data/categories";
+import { unstable_rethrow } from "next/navigation";
+import { categoryPresentation } from "@/data/categories";
 import type { Category, Product } from "@/data/types";
 import { colorHex } from "@/lib/colors";
 import { variantKey } from "@/lib/variants";
 
 /**
- * Source du catalogue, côté serveur uniquement.
- *
- * - TCHAKAN_API_URL défini (ex. http://localhost:8080) : le catalogue vient de l'API Java
- *   (/api/v1/public/…), relu au plus toutes les 60 secondes. Les pages sont alors rendues à la
- *   demande, jamais figées au build (l'API n'est pas joignable pendant le build Docker).
- * - TCHAKAN_API_URL absent : catalogue de démonstration de src/data (site déployé sans API).
+ * Source du catalogue, côté serveur uniquement : l'API Java (TCHAKAN_API_URL, ex.
+ * http://localhost:8080), via /api/v1/public/…, relue au plus toutes les 60 secondes. Les pages
+ * sont rendues à la demande, jamais figées au build (l'API n'est pas joignable pendant le build
+ * Docker). Sans API, ou si elle ne répond pas, la boutique est vide : il n'y a pas de catalogue
+ * de démonstration.
  */
 
-export type CatalogSource = "api" | "demo";
-
 export interface Catalog {
-  source: CatalogSource;
   products: Product[];
   categories: Category[];
 }
+
+const EMPTY: Catalog = { products: [], categories: [] };
 
 const REVALIDATE_SECONDS = 60;
 
@@ -107,14 +105,13 @@ function toProduct(p: ApiProduct): Product {
     published: true,
     onSale: false,
     createdAt: p.createdAt ?? "",
-    isDemo: false,
     variantIds,
   };
 }
 
 /** Les textes d'accroche et visuels des catégories restent gérés par le site. */
 function toCategory(c: ApiCategory): Category {
-  const presentation = demoCategories.find((d) => d.slug === c.slug);
+  const presentation = categoryPresentation[c.slug];
   return {
     slug: c.slug,
     name: c.name,
@@ -128,14 +125,23 @@ function toCategory(c: ApiCategory): Category {
 export const getCatalog = cache(async (): Promise<Catalog> => {
   const base = apiUrl();
   if (!base) {
-    return { source: "demo", products: demoProducts.filter((p) => p.published), categories: demoCategories };
+    console.error("TCHAKAN_API_URL n'est pas défini : la boutique est affichée sans produits.");
+    return EMPTY;
   }
   await connection();
-  const [categories, products] = await Promise.all([
-    fetchJson<ApiCategory[]>(base, "/api/v1/public/categories"),
-    fetchJson<ApiProduct[]>(base, "/api/v1/public/products"),
-  ]);
-  return { source: "api", products: products.map(toProduct), categories: categories.map(toCategory) };
+  try {
+    const [categories, products] = await Promise.all([
+      fetchJson<ApiCategory[]>(base, "/api/v1/public/categories"),
+      fetchJson<ApiProduct[]>(base, "/api/v1/public/products"),
+    ]);
+    return { products: products.map(toProduct), categories: categories.map(toCategory) };
+  } catch (e) {
+    unstable_rethrow(e);
+    // Le catalogue est chargé par le layout racine : une API en panne ne doit pas faire tomber
+    // tout le site (Identités, contact…), seulement vider la boutique.
+    console.error("Catalogue indisponible :", e);
+    return EMPTY;
+  }
 });
 
 export function getCategoryBySlug(catalog: Catalog, slug: string): Category | undefined {

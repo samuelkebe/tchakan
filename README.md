@@ -20,14 +20,13 @@ npm run build && npm start   # production
 | Numéro WhatsApp (déjà réglé : +225 07 87 44 92 52) | `src/config/site.ts`, ou `.env.local` → `NEXT_PUBLIC_WHATSAPP_NUMBER` pour le remplacer |
 | URL du site (SEO, sitemap) | `.env.local` → `NEXT_PUBLIC_SITE_URL` |
 | Messages de la barre d'annonce, réseaux sociaux, e-mail, vidéos TikTok | `src/config/site.ts` |
-| Badge « Démo » sur les produits | `src/config/site.ts` → `showDemoBadges: false` |
 | Photos de campagne (hero, identité, campagne, histoire, looks communauté) | `public/images/campagne/` + `src/config/media.ts` |
-| Catalogue réel (produits, prix, stocks, tailles, couleurs, photos) | `src/data/products.ts` + `public/images/produits/` |
-| Photos des catégories | `src/data/categories.ts` |
+| Catalogue (produits, prix, stocks, tailles, couleurs, photos) | back-office `/admin` (enregistré en base via l'API) |
+| Accroches et photos des catégories | `src/data/categories.ts` (par slug) |
 | Guide des tailles (mesures) | `src/app/guide-des-tailles/page.tsx` |
 | Livraison, CGV, mentions légales, confidentialité | pages dans `src/app/…` (encadrés « À compléter ») |
 
-Tant qu'une photo n'est pas fournie, le site affiche une composition graphique signalée « Photo à venir ». **Aucun produit, prix, coordonnée ni politique commerciale n'a été inventé** : le catalogue fourni est une démonstration (`isDemo: true`).
+Tant qu'une photo n'est pas fournie, le site affiche une composition graphique signalée « Photo à venir ». **Aucun produit, prix, coordonnée ni politique commerciale n'a été inventé** : le catalogue est vide tant qu'aucun produit n'est créé dans le back-office.
 
 ### Galerie réseaux sociaux (`/galerie`)
 
@@ -64,11 +63,10 @@ Les valeurs (ports, identifiants, admin initial…) se surchargent dans un fichi
 Avec `TCHAKAN_API_URL` (ex. `http://localhost:8080`), le site lit le catalogue dans l'API
 (`/api/v1/public/categories` et `/products`, relus au plus toutes les 60 s) et enregistre chaque commande
 (`POST /api/v1/public/orders`) avant d'ouvrir WhatsApp avec le numéro de commande. Sans cette variable,
-il garde le catalogue de démonstration de `src/data` (déploiement Vercel actuel).
+ou si l'API ne répond pas, la boutique s'affiche sans produits : il n'y a plus de catalogue de démonstration.
 
 ```bash
 docker compose up -d db backend   # base + API
-npm run seed                      # charge le catalogue de démonstration dans l'API (admin du .env)
 npm run dev                       # site sur http://localhost:3000, avec TCHAKAN_API_URL=http://localhost:8080 dans .env
 ```
 
@@ -106,11 +104,11 @@ src/
 │   └── ui/               Visual (photo ou visuel provisoire), Brand (logo, traits manuscrits), Reveal…
 ├── config/               site.ts (paramètres), media.ts (photos de campagne)
 ├── context/              CartContext (panier + localStorage)
-├── data/                 types, products (démo), categories
+├── data/                 types, categories (accroches), identités culturelles
 └── lib/                  catalog (accès aux données), whatsapp (message + lien), format
 ```
 
-**Back-office futur :** seul `src/lib/catalog.ts` lit les données. Pour brancher un CMS ou une API, il suffit de remplacer ces fonctions.
+**Catalogue :** `src/lib/catalog-source.ts` lit l'API côté serveur ; `src/lib/catalog.ts` filtre et trie les produits reçus.
 
 ## Identité visuelle
 

@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowLeft, Info, MessageCircle, PackageCheck, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { useCatalog } from "@/context/CatalogContext";
 import { placeOrder } from "@/app/actions/commande";
 import { variantKey } from "@/lib/variants";
 import { formatPrice, cn } from "@/lib/format";
@@ -37,7 +36,6 @@ function validate(v: CustomerInfo): Partial<Record<Field, string>> {
 
 export function CheckoutForm() {
   const { lines, groups, subtotal, hydrated, openCart, clear } = useCart();
-  const { source } = useCatalog();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
@@ -152,9 +150,9 @@ export function CheckoutForm() {
 
     let text = message;
     let pending: Window | null = null;
-    // Catalogue de l'API : la commande est d'abord enregistrée dans le back-office
+    // La commande est d'abord enregistrée dans le back-office
     // (une seule fois : après « Modifier mes informations », on garde le même numéro).
-    if (source === "api" && !orderNumber) {
+    if (!orderNumber) {
       const items = lines.map((l) => ({
         variantId: l.product.variantIds?.[variantKey({ color: l.color, size: l.size })] ?? NaN,
         quantity: l.quantity,

@@ -1,5 +1,4 @@
 import type { Product } from "@/data/types";
-import { siteConfig } from "@/config/site";
 import { isOnSale } from "@/lib/catalog";
 import { cn, formatPrice } from "@/lib/format";
 
@@ -28,8 +27,6 @@ export function ProductBadges({ product, className }: { product: Product; classN
   if (product.badge === "nouveau") items.push({ label: "Nouveau", cls: "bg-cream text-ink" });
   if (product.badge === "edition-limitee") items.push({ label: "Édition limitée", cls: "bg-ink text-sage" });
   if (sale) items.push({ label: `-${pct} %`, cls: "bg-leaf text-cream" });
-  if (product.isDemo && siteConfig.showDemoBadges)
-    items.push({ label: "Démo", cls: "border border-dashed border-ink/40 bg-cream/80 text-ink/70" });
   if (!items.length) return null;
   return (
     <div className={cn("flex flex-wrap gap-1.5", className)}>

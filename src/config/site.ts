@@ -62,9 +62,6 @@ export const siteConfig = {
    * https://www.tiktok.com/@tchakanbyellysha/video/7300000000000000000 → "7300000000000000000"
    */
   tiktokVideoIds: [] as string[],
-
-  /** Affiche un badge « Démo » sur les produits de démonstration. Passer à false en production. */
-  showDemoBadges: true,
 } as const;
 
 export const navLinks = [

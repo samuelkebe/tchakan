@@ -10,6 +10,7 @@ import { Annotation, BrushUnderline, SectionHeading } from "@/components/ui/Bran
 
 export async function NewArrivalsSection() {
   const latest = getLatestProducts((await getCatalog()).products, 4);
+  if (!latest.length) return null;
   return (
     <section className="bg-white py-20 md:py-28" aria-labelledby="new-title">
       <div className="container-x">

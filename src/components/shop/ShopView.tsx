@@ -6,7 +6,6 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { searchProducts, sortByNewest } from "@/lib/catalog";
 import { useCatalog } from "@/context/CatalogContext";
 import { cn, formatPrice } from "@/lib/format";
-import { siteConfig } from "@/config/site";
 import { ProductGrid } from "./ProductGrid";
 
 const PAGE_SIZE = 8;
@@ -71,7 +70,6 @@ export function ShopView() {
   }, [all, urlQuery, category, maxPrice, onlySale, onlyInStock, sort]);
 
   const activeCount = (category ? 1 : 0) + (maxPrice < priceMax ? 1 : 0) + (onlySale ? 1 : 0) + (onlyInStock ? 1 : 0) + (urlQuery ? 1 : 0);
-  const hasDemo = all.some((p) => p.isDemo);
 
   function resetAll() {
     setMaxPrice(priceMax);
@@ -174,13 +172,6 @@ export function ShopView() {
         </select>
       </div>
 
-      {/*{hasDemo && siteConfig.showDemoBadges && (*/}
-      {/*  <p className="mb-8 rounded-2xl border border-dashed border-ink/25 bg-white/60 px-4 py-3 text-sm text-ink/70">*/}
-      {/*    <strong>Catalogue de démonstration</strong> : produits, prix et stocks sont des exemples à remplacer par le*/}
-      {/*    catalogue réel (fichier <code className="text-xs">src/data/products.ts</code>).*/}
-      {/*  </p>*/}
-      {/*)}*/}
-
       <div className="grid gap-10 lg:grid-cols-[14rem_1fr]">
         <aside className="hidden lg:block" aria-label="Filtres">
           <div className="sticky top-40">{filtersPanel}</div>
@@ -191,7 +182,12 @@ export function ShopView() {
             {filtered.length} produit{filtered.length > 1 ? "s" : ""}
             {urlQuery && <> pour « {urlQuery} »</>}
           </p>
-          {filtered.length === 0 ? (
+          {all.length === 0 ? (
+            <div className="rounded-3xl bg-white px-6 py-16 text-center">
+              <p className="brush-title text-4xl">La collection arrive</p>
+              <p className="mt-3 text-ink/60">Les pièces TCHAKAN sont en préparation : reviens très vite.</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-3xl bg-white px-6 py-16 text-center">
               <p className="brush-title text-4xl">Rien trouvé</p>
               <p className="mt-3 text-ink/60">Essaie une autre recherche ou retire quelques filtres.</p>

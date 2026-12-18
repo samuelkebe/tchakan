@@ -13,6 +13,11 @@ const layout = ["lg:row-span-2", "", "", "lg:col-start-2 lg:row-start-2"];
 
 export async function CollectionSection({ title = "Explore nos collections", showHeading = true }: { title?: string; showHeading?: boolean }) {
   const { categories, products } = await getCatalog();
+  if (!categories.length) {
+    return showHeading ? null : (
+      <p className="container-x py-20 text-center text-ink/60">Les collections TCHAKAN arrivent très vite.</p>
+    );
+  }
   return (
     <section className="py-20 md:py-28" aria-labelledby={showHeading ? "collections-title" : undefined}>
       <div className="container-x">
@@ -39,7 +44,7 @@ export async function CollectionSection({ title = "Explore nos collections", sho
                     src={c.image}
                     alt={c.name}
                     kind={c.slug}
-                    tone={tones[i]}
+                    tone={tones[i % tones.length]}
                     showLabel={false}
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-105"
@@ -48,7 +53,8 @@ export async function CollectionSection({ title = "Explore nos collections", sho
                   <div className="absolute inset-x-0 bottom-0 z-[3] flex items-end justify-between gap-4 p-6 text-cream md:p-7">
                     <div>
                       <p className="eyebrow text-[0.62rem] text-mist">
-                        {c.tagline} · {count} pièce{count > 1 ? "s" : ""}
+                        {c.tagline && <>{c.tagline} · </>}
+                        {count} pièce{count > 1 ? "s" : ""}
                       </p>
                       <h3 className="brush-title mt-2 text-4xl md:text-5xl">{c.name}</h3>
                     </div>
