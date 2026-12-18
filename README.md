@@ -39,6 +39,26 @@ Tant qu'une photo n'est pas fournie, le site affiche une composition graphique s
 
 Copier l'identifiant numérique à la fin de l'URL de la vidéo (`…/video/7300000000000000000`) dans `tiktokVideoIds` (`src/config/site.ts`). Les vidéos se chargent au clic.
 
+## Docker (environnement local)
+
+`docker-compose.yml` lance trois conteneurs :
+
+| Service | Port | Rôle |
+|---|---|---|
+| `db` | 5432 | PostgreSQL 17, base **`tchakan_db`** (utilisateur/mot de passe `tchakan`/`tchakan`) |
+| `backend` | 8080 | API Java ; Flyway crée les tables au démarrage |
+| `frontend` | 3000 | Site Next.js |
+
+```bash
+docker compose up -d --build   # tout démarrer
+docker compose up -d db        # la base seule (API lancée via mvnw, site via npm run dev)
+docker compose logs -f backend # suivre les logs de l'API
+docker compose down            # arrêter (les données restent)
+docker compose down -v         # arrêter et effacer la base
+```
+
+Les valeurs (ports, identifiants, admin initial…) se surchargent dans un fichier `.env` à la racine (voir `.env.example`).
+
 ## Déploiement (CI/CD)
 
 - **CD — Vercel** : le projet Vercel `tchakan` est relié au dépôt GitHub. Chaque push sur `main` est déployé en production automatiquement ; chaque autre branche ou pull request obtient une URL de prévisualisation. Si le build échoue, la version en ligne reste inchangée.

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Image Docker : sortie autonome (server.js + dépendances tracées). Activée seulement
+  // par le Dockerfile, pour ne rien changer au build Vercel ni au build local Windows.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Développement : autorise l'ouverture du site depuis un autre appareil du réseau local
   // (téléphone, autre PC) via l'IP de la machine, ex. http://192.168.30.16:3000.
   // Sans effet en production.
