@@ -164,6 +164,25 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void deletingVariantsAndProductsTakesTheirStockAlong() throws Exception {
+        String token = login("admin", ADMIN_PASSWORD);
+        String product = body(mvc.perform(auth(post("/api/v1/products"), token).content("""
+                {"name":"Hoodie à supprimer","price":25000,
+                 "variants":[{"size":"M","initialStock":10},{"size":"L","initialStock":6}]}
+                """)).andExpect(status().isCreated()));
+        long productId = ((Number) JsonPath.read(product, "$.id")).longValue();
+        long variantId = ((Number) JsonPath.read(product, "$.variants[0].id")).longValue();
+
+        // Variante avec stock et mouvement « Stock initial » : supprimée avec eux
+        mvc.perform(auth(delete("/api/v1/products/variants/" + variantId), token)).andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM stocks WHERE variante_id = ?", Long.class, variantId)).isZero();
+
+        // Produit entier : variantes, stocks et mouvements suivent
+        mvc.perform(auth(delete("/api/v1/products/" + productId), token)).andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM variantes_produit WHERE produit_id = ?", Long.class, productId)).isZero();
+    }
+
+    @Test
     void springSecurityAccountRules() throws Exception {
         String admin = login("admin", ADMIN_PASSWORD);
 
