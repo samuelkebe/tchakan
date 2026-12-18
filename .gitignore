@@ -7,3 +7,12 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 .neon
+
+# Java / Maven / IntelliJ
+target/
+*.class
+*.iml
+.idea/
+*.xml
+!pom.xml
+!**/pom.xml

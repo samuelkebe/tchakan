@@ -1,0 +1,8 @@
+package org.tchakan.domain.exceptions;
+
+/** Utilisateur authentifié mais pas autorisé à effectuer l'action (HTTP 403). */
+public class ForbiddenException extends RuntimeException {
+    public ForbiddenException(String message) {
+        super(message);
+    }
+}

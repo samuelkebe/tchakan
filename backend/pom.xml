@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.4</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>org.tchakan</groupId>
+  <artifactId>tchakan-backend</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>TCHAKAN Backend</name>
+  <description>API du back-office TCHAKAN (architecture hexagonale)</description>
+
+  <properties>
+    <java.version>17</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <jwt.version>0.12.6</jwt.version>
+    <cloudinary.version>2.3.2</cloudinary.version>
+    <springdoc.version>2.6.0</springdoc.version>
+    <embedded-postgres.version>2.0.7</embedded-postgres.version>
+  </properties>
+
+  <modules>
+    <module>domain</module>
+    <module>adapters</module>
+  </modules>
+</project>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POM d'agrégation : permet aux IDE (IntelliJ, VS Code) de reconnaître le projet Maven
+  depuis la racine du dépôt, et de lancer « mvn » ici. Le vrai projet est dans backend/.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.tchakan</groupId>
+    <artifactId>tchakan</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>TCHAKAN</name>
+
+    <modules>
+        <module>backend</module>
+    </modules>
+</project>
