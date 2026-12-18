@@ -177,3 +177,80 @@ html:not([data-intro="seen"]) [data-intro-target] { opacity: 0; animation: intro
 .maintenance-spin { animation: maintenance-spin 6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes maintenance-spin { 0%, 35% { transform: rotate(0deg); } 50%, 85% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .maintenance-spin { animation: none; } }
+
+/* ---------------------------------------------------------------- Back-office (/admin)
+   Interface de travail : dense, lisible, aux couleurs de la marque (encre, forêt, crème). */
+@layer components {
+  .adm-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(23 26 23 / 0.6);
+  }
+  .adm-input {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #fff;
+    border: 1px solid rgb(23 26 23 / 0.16);
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .adm-input:focus { outline: none; border-color: var(--color-leaf); box-shadow: 0 0 0 3px rgb(57 122 69 / 0.16); }
+  .adm-input:disabled { background: rgb(23 26 23 / 0.04); color: rgb(23 26 23 / 0.55); }
+  textarea.adm-input { min-height: 6rem; resize: vertical; line-height: 1.5; }
+  select.adm-input { padding-right: 2rem; }
+
+  .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .adm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .adm-btn-sm { min-height: 2rem; padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+  .adm-btn-primary { background: var(--color-forest); color: var(--color-cream); }
+  .adm-btn-primary:hover:not(:disabled) { background: var(--color-ink); }
+  .adm-btn-dark { background: var(--color-ink); color: var(--color-cream); }
+  .adm-btn-dark:hover:not(:disabled) { background: var(--color-forest); }
+  .adm-btn-ghost { border: 1px solid rgb(23 26 23 / 0.16); background: #fff; color: var(--color-ink); }
+  .adm-btn-ghost:hover:not(:disabled) { border-color: var(--color-ink); }
+  .adm-btn-danger { border: 1px solid rgb(180 35 24 / 0.3); background: #fff; color: #b42318; }
+  .adm-btn-danger:hover:not(:disabled) { background: #b42318; color: #fff; }
+
+  .adm-card { background: #fff; border: 1px solid rgb(23 26 23 / 0.09); border-radius: 0.875rem; }
+
+  .adm-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+  .adm-table th {
+    position: sticky;
+    top: 0;
+    padding: 0.6rem 1rem;
+    background: #faf9f4;
+    border-bottom: 1px solid rgb(23 26 23 / 0.09);
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(23 26 23 / 0.55);
+    white-space: nowrap;
+  }
+  .adm-table td { padding: 0.7rem 1rem; border-bottom: 1px solid rgb(23 26 23 / 0.06); vertical-align: middle; }
+  .adm-table tbody tr:last-child td { border-bottom: 0; }
+  .adm-table tbody tr:hover td { background: #fbfaf6; }
+  .adm-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  dialog.adm-dialog { margin: auto; padding: 0; border: 0; border-radius: 1rem; width: min(40rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); background: #fff; color: var(--color-ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.45); }
+  dialog.adm-dialog::backdrop { background: rgb(23 26 23 / 0.55); backdrop-filter: blur(2px); }
+}

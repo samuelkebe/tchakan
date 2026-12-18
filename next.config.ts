@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
     // Photos produits envoyées par le back-office (Cloudinary).
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
+  experimental: {
+    // Envoi des photos produits par le back-office (8 Mo par photo, vérifié dans l'action).
+    serverActions: { bodySizeLimit: "10mb" },
+  },
 };
 
 export default nextConfig;
