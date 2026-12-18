@@ -9,13 +9,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.tchakan.domain.exceptions.BadRequestException;
 import org.tchakan.domain.exceptions.ForbiddenException;
+import org.tchakan.domain.ports.driven.security.FonctionnaliteRepository;
 import org.tchakan.domain.ports.driven.security.LogAccesRepository;
 import org.tchakan.domain.ports.driven.security.PasswordHasherPort;
 import org.tchakan.domain.ports.driven.security.ProfilAccesRepository;
 import org.tchakan.domain.ports.driven.security.StrategieCompteRepository;
 import org.tchakan.domain.ports.driven.security.UtilisateurRepository;
 import org.tchakan.domain.requestmodel.security.ModifierUtilisateurRequest;
-import org.tchakan.domain.services.security.UtilisateurService;
+import org.tchakan.domain.services.GestionSecuriteService;
 
 import java.util.HashSet;
 import java.util.List;
@@ -30,20 +31,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class UtilisateurServiceTest {
+class GestionSecuriteServiceTest {
     @Mock UtilisateurRepository utilisateurRepository;
     @Mock ProfilAccesRepository profilAccesRepository;
+    @Mock FonctionnaliteRepository fonctionnaliteRepository;
     @Mock StrategieCompteRepository strategieCompteRepository;
     @Mock LogAccesRepository logAccesRepository;
     @Mock PasswordHasherPort passwordHasher;
 
-    UtilisateurService service;
+    GestionSecuriteService service;
     ProfilAcces superAdmin;
     ProfilAcces consultation;
 
     @BeforeEach
     void setUp() {
-        service = new UtilisateurService(utilisateurRepository, profilAccesRepository, strategieCompteRepository,
+        service = new GestionSecuriteService(utilisateurRepository, profilAccesRepository, fonctionnaliteRepository,
+                strategieCompteRepository,
                 logAccesRepository, passwordHasher);
         superAdmin = profil(1L, ProfilAcces.SUPER_ADMIN);
         consultation = profil(2L, "CONSULTATION");

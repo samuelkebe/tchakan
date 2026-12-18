@@ -7,7 +7,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.tchakan.domain.exceptions.BadRequestException;
-import org.tchakan.domain.ports.driver.security.GestionUtilisateursPort;
+import org.tchakan.domain.ports.driver.GererSecuritePort;
 
 /**
  * Crée le premier super-administrateur au démarrage si aucun utilisateur n'existe, à partir de
@@ -18,12 +18,12 @@ import org.tchakan.domain.ports.driver.security.GestionUtilisateursPort;
 public class AdminBootstrap implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
 
-    private final GestionUtilisateursPort gestionUtilisateurs;
+    private final GererSecuritePort gestionUtilisateurs;
     private final String login;
     private final String email;
     private final String password;
 
-    public AdminBootstrap(GestionUtilisateursPort gestionUtilisateurs,
+    public AdminBootstrap(GererSecuritePort gestionUtilisateurs,
                           @Value("${tchakan.admin-initial.login:admin}") String login,
                           @Value("${tchakan.admin-initial.email:}") String email,
                           @Value("${tchakan.admin-initial.password:}") String password) {

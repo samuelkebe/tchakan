@@ -1,8 +1,8 @@
-package org.tchakan.adapters.config.security;
+package org.tchakan.adapters.driver.facades;
 
-import org.tchakan.domain.model.security.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -12,69 +12,69 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
+import org.tchakan.adapters.config.security.JwtTokenProvider;
 import org.tchakan.adapters.driver.rest.dto.LoginResponse;
 import org.tchakan.adapters.driver.rest.dto.UtilisateurResponse;
 import org.tchakan.domain.exceptions.UnauthorizedException;
+import org.tchakan.domain.model.security.Fonctionnalite;
+import org.tchakan.domain.model.security.Utilisateur;
 import org.tchakan.domain.ports.driven.security.UtilisateurRepository;
-import org.tchakan.domain.ports.driver.security.GestionUtilisateursPort;
-import org.tchakan.domain.ports.driver.security.SuiviConnexionPort;
+import org.tchakan.domain.ports.driver.GererSecuritePort;
 import org.tchakan.domain.requestmodel.security.ChangerMotDePasseRequest;
 import org.tchakan.domain.requestmodel.security.LoginRequest;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
-@Service
-public class AuthenticationServiceImpl implements AuthenticationService {
-    private static final Logger logger = LoggerFactory.getLogger(AuthenticationServiceImpl.class);
+/**
+ * Facade d'authentification (sur le modèle de l'AuthFacade de Kora) : connexion, rafraîchissement
+ * des jetons, profil et mot de passe de l'utilisateur connecté. Les contrôles d'accès sont faits ici,
+ * pas dans les contrôleurs.
+ */
+@Component
+public class AuthFacade {
+    private static final Logger log = LoggerFactory.getLogger(AuthFacade.class);
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
     private final UtilisateurRepository utilisateurRepository;
-    private final GestionUtilisateursPort gestionUtilisateurs;
-    private final SuiviConnexionPort suiviConnexion;
+    private final GererSecuritePort gererSecurite;
 
-    public AuthenticationServiceImpl(AuthenticationManager authenticationManager, JwtTokenProvider tokenProvider,
-                                     UtilisateurRepository utilisateurRepository,
-                                     GestionUtilisateursPort gestionUtilisateurs,
-                                     SuiviConnexionPort suiviConnexion) {
+    public AuthFacade(AuthenticationManager authenticationManager, JwtTokenProvider tokenProvider,
+                      UtilisateurRepository utilisateurRepository, GererSecuritePort gererSecurite) {
         this.authenticationManager = authenticationManager;
         this.tokenProvider = tokenProvider;
         this.utilisateurRepository = utilisateurRepository;
-        this.gestionUtilisateurs = gestionUtilisateurs;
-        this.suiviConnexion = suiviConnexion;
+        this.gererSecurite = gererSecurite;
     }
 
-    @Override
     public LoginResponse login(LoginRequest request, String adresseIp) {
         String login = request.login().trim();
         try {
             authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(login, request.motDePasse()));
         } catch (BadCredentialsException e) {
-            logger.warn("Tentative de connexion échouée pour {}", login);
-            suiviConnexion.enregistrerEchecConnexion(login, adresseIp, "identifiants incorrects");
+            log.warn("Tentative de connexion échouée pour {}", login);
+            gererSecurite.enregistrerEchecConnexion(login, adresseIp, "identifiants incorrects");
             throw new UnauthorizedException("Identifiants incorrects.");
         } catch (LockedException e) {
-            logger.warn("Connexion refusée, compte verrouillé : {}", login);
-            suiviConnexion.enregistrerEchecConnexion(login, adresseIp, "compte verrouillé");
+            log.warn("Connexion refusée, compte verrouillé : {}", login);
+            gererSecurite.enregistrerEchecConnexion(login, adresseIp, "compte verrouillé");
             throw new UnauthorizedException(
                     "Votre compte est verrouillé après trop d'échecs. Réessayez plus tard ou contactez un administrateur.");
         } catch (DisabledException e) {
-            logger.warn("Connexion refusée, compte désactivé : {}", login);
-            suiviConnexion.enregistrerEchecConnexion(login, adresseIp, "compte désactivé");
+            log.warn("Connexion refusée, compte désactivé : {}", login);
+            gererSecurite.enregistrerEchecConnexion(login, adresseIp, "compte désactivé");
             throw new UnauthorizedException("Votre compte est désactivé. Contactez l'administrateur.");
         } catch (AuthenticationException e) {
-            logger.error("Erreur d'authentification pour {}", login, e);
+            log.error("Erreur d'authentification pour {}", login, e);
             throw new UnauthorizedException("Échec de l'authentification.");
         }
-        suiviConnexion.enregistrerConnexionReussie(login, adresseIp);
-        return emettreJetons(gestionUtilisateurs.getUtilisateurParLogin(login));
+        gererSecurite.enregistrerConnexionReussie(login, adresseIp);
+        return emettreJetons(gererSecurite.getUtilisateurParLogin(login));
     }
 
-    @Override
     public LoginResponse refreshToken(String refreshToken) {
         JwtTokenProvider.JetonValide jeton = tokenProvider.validateRefreshToken(refreshToken)
                 .orElseThrow(() -> new UnauthorizedException("Jeton de rafraîchissement invalide ou expiré"));
@@ -86,22 +86,25 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return emettreJetons(u);
     }
 
-    @Override
-    public LoginResponse changerMotDePasse(String login, ChangerMotDePasseRequest request, String adresseIp) {
-        return emettreJetons(gestionUtilisateurs.changerMotDePasse(login, request, adresseIp));
+    /** Profil de l'utilisateur connecté (accessible même si son mot de passe doit être changé). */
+    @PreAuthorize("isAuthenticated()")
+    public UtilisateurResponse getUtilisateurConnecte() {
+        return UtilisateurResponse.from(gererSecurite.getUtilisateurParLogin(loginConnecte()));
     }
 
-    @Override
-    public boolean isAuthenticated() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null && !(auth instanceof AnonymousAuthenticationToken) && auth.isAuthenticated();
+    /** Changement de son propre mot de passe ; renvoie de nouveaux jetons (les anciens sont révoqués). */
+    @PreAuthorize("isAuthenticated()")
+    public LoginResponse changerMotDePasse(ChangerMotDePasseRequest request, String adresseIp) {
+        return emettreJetons(gererSecurite.changerMotDePasse(loginConnecte(), request, adresseIp));
     }
 
-    @Override
-    public Optional<ApplicationUtilisateur> getPrincipal() {
+    /** Login de l'utilisateur authentifié dans le contexte de sécurité courant. */
+    static String loginConnecte() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null && auth.getPrincipal() instanceof ApplicationUtilisateur user
-                ? Optional.of(user) : Optional.empty();
+        if (auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated()) {
+            throw new UnauthorizedException("Utilisateur non connecté");
+        }
+        return auth.getName();
     }
 
     private LoginResponse emettreJetons(Utilisateur u) {
