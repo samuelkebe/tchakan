@@ -56,11 +56,14 @@ services:
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
         NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+        TCHAKAN_API_URL: http://backend:8080
     container_name: tchakan-frontend
     restart: unless-stopped
     depends_on:
       - backend
     environment:
+      # Le site lit le catalogue et enregistre les commandes via l'API (réseau Docker interne).
+      TCHAKAN_API_URL: http://backend:8080
       EDGE_CONFIG: ${EDGE_CONFIG:-}
     ports:
       - "${FRONTEND_PORT:-3000}:3000"

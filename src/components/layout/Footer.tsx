@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { categories } from "@/data/categories";
+import { getCatalog } from "@/lib/catalog-source";
 import { infoLinks, navLinks, siteConfig } from "@/config/site";
 import { Logo } from "@/components/ui/Brand";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export function Footer() {
+export async function Footer() {
+  const { categories } = await getCatalog();
   const { social } = siteConfig;
   const socials = [
     { href: social.tiktok, label: "TikTok", Icon: TikTokIcon },

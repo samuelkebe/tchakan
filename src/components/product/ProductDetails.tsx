@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Truck } from "lucide-react";
 import type { Product } from "@/data/types";
-import { getCategory } from "@/data/categories";
+import { useCatalog } from "@/context/CatalogContext";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/format";
 import { Visual } from "@/components/ui/Visual";
@@ -21,7 +21,7 @@ export function ProductDetails({ product }: { product: Product }) {
 
   const soldOut = product.stock <= 0;
   const lowStock = !soldOut && product.stock <= 5;
-  const category = getCategory(product.category);
+  const category = useCatalog().categories.find((c) => c.slug === product.category);
 
   // Galerie : vraies photos si disponibles, sinon une vue par couleur.
   const gallery: { src: string | null; hex?: string }[] = product.images.length

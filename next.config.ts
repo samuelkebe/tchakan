@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.30.*"],
   images: {
     formats: ["image/avif", "image/webp"],
+    // Photos produits envoyées par le back-office (Cloudinary).
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
 };
 

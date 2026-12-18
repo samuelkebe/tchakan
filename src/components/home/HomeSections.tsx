@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getLatestProducts } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-source";
 import { media } from "@/config/media";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { Reveal } from "@/components/ui/Reveal";
 import { Visual } from "@/components/ui/Visual";
 import { Annotation, BrushUnderline, SectionHeading } from "@/components/ui/Brand";
 
-export function NewArrivalsSection() {
-  const latest = getLatestProducts(4);
+export async function NewArrivalsSection() {
+  const latest = getLatestProducts((await getCatalog()).products, 4);
   return (
     <section className="bg-white py-20 md:py-28" aria-labelledby="new-title">
       <div className="container-x">

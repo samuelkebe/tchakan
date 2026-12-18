@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { cn } from "@/lib/format";
 
-export type VisualKind = "casquettes" | "t-shirts" | "hoodies" | "accessoires" | "portrait" | "campaign";
+/** Silhouette du visuel provisoire ; une catégorie inconnue (créée dans le back-office) prend le motif par défaut. */
+export type VisualKind = "casquettes" | "t-shirts" | "hoodies" | "accessoires" | "portrait" | "campaign" | (string & {});
 export type VisualTone = "forest" | "leaf" | "sage" | "mist" | "ink" | "paper";
 
 const tones: Record<VisualTone, { bg: string; fg: string; word: string }> = {

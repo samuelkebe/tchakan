@@ -5,8 +5,11 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowLeft, Info, MessageCircle, PackageCheck, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useCatalog } from "@/context/CatalogContext";
+import { placeOrder } from "@/app/actions/commande";
+import { variantKey } from "@/lib/variants";
 import { formatPrice, cn } from "@/lib/format";
-import { buildOrderMessage, buildWhatsAppUrl, isWhatsAppConfigured, openWhatsApp, type CustomerInfo } from "@/lib/whatsapp";
+import { buildOrderMessage, buildWhatsAppUrl, isWhatsAppConfigured, openPendingWindow, openWhatsApp, type CustomerInfo } from "@/lib/whatsapp";
 import { Visual } from "@/components/ui/Visual";
 import { WhatsAppIcon } from "@/components/ui/Icons";
 
@@ -34,6 +37,10 @@ function validate(v: CustomerInfo): Partial<Record<Field, string>> {
 
 export function CheckoutForm() {
   const { lines, groups, subtotal, hydrated, openCart, clear } = useCart();
+  const { source } = useCatalog();
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [values, setValues] = useState<CustomerInfo>(empty);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [confirmed, setConfirmed] = useState(false);
@@ -46,8 +53,9 @@ export function CheckoutForm() {
       buildOrderMessage(
         lines.map((l) => ({ name: l.product.name, quantity: l.quantity, unitPrice: l.product.price, size: l.size, color: l.color })),
         values,
+        orderNumber ?? undefined,
       ),
-    [lines, values],
+    [lines, values, orderNumber],
   );
 
   if (!hydrated) return <div className="container-x min-h-[50vh]" aria-busy="true" />;
@@ -65,6 +73,11 @@ export function CheckoutForm() {
           </div>
           <h2 className="brush-title mt-6 text-4xl md:text-5xl">Plus qu&apos;une étape</h2>
           <p className="mt-4 text-lg text-ink/75">
+            {orderNumber && (
+              <>
+                Commande <strong>n° {orderNumber}</strong> enregistrée.{" "}
+              </>
+            )}
             Ton récapitulatif est prêt dans WhatsApp. <strong>Envoie le message</strong> pour transmettre ta demande à
             TCHAKAN.
           </p>
@@ -88,6 +101,7 @@ export function CheckoutForm() {
               onClick={() => {
                 clear();
                 setSentUrl(null);
+                setOrderNumber(null);
               }}
               className="mt-2 font-semibold text-forest underline underline-offset-4"
             >
@@ -119,7 +133,7 @@ export function CheckoutForm() {
     if (errors[name]) setErrors((e) => ({ ...e, [name]: undefined }));
   }
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const errs = validate(values);
     setErrors(errs);
@@ -133,8 +147,40 @@ export function CheckoutForm() {
       document.getElementById("checkout-confirm")?.focus();
       return;
     }
-    const url = buildWhatsAppUrl(message);
-    openWhatsApp(url);
+    if (submitting) return;
+    setSubmitError(null);
+
+    let text = message;
+    let pending: Window | null = null;
+    // Catalogue de l'API : la commande est d'abord enregistrée dans le back-office
+    // (une seule fois : après « Modifier mes informations », on garde le même numéro).
+    if (source === "api" && !orderNumber) {
+      const items = lines.map((l) => ({
+        variantId: l.product.variantIds?.[variantKey({ color: l.color, size: l.size })] ?? NaN,
+        quantity: l.quantity,
+      }));
+      if (items.some((i) => Number.isNaN(i.variantId))) {
+        setSubmitError("Un article de ton panier n'est plus disponible : retire-le puis réessaie.");
+        return;
+      }
+      pending = openPendingWindow();
+      setSubmitting(true);
+      const result = await placeOrder(values, items);
+      setSubmitting(false);
+      if (!result.ok) {
+        pending?.close();
+        setSubmitError(result.message);
+        return;
+      }
+      setOrderNumber(result.orderNumber);
+      text = buildOrderMessage(
+        lines.map((l) => ({ name: l.product.name, quantity: l.quantity, unitPrice: l.product.price, size: l.size, color: l.color })),
+        values,
+        result.orderNumber,
+      );
+    }
+    const url = buildWhatsAppUrl(text);
+    openWhatsApp(url, pending);
     setSentUrl(url);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -223,8 +269,14 @@ export function CheckoutForm() {
             </p>
           )}
 
-          <button type="submit" className="btn btn-whatsapp mt-6 min-h-14 w-full text-[0.82rem]">
-            <WhatsAppIcon className="h-5 w-5" /> Passer commande sur WhatsApp
+          {submitError && (
+            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              {submitError}
+            </p>
+          )}
+          <button type="submit" disabled={submitting} aria-busy={submitting} className="btn btn-whatsapp mt-6 min-h-14 w-full text-[0.82rem] disabled:opacity-60">
+            <WhatsAppIcon className="h-5 w-5" /> {submitting ? "Enregistrement de la commande…" : "Passer commande sur WhatsApp"}
           </button>
           <p className="mt-3 text-center text-xs text-ink/55">
             WhatsApp s&apos;ouvre avec ton récapitulatif prérempli. Rien n&apos;est payé ni confirmé à cette étape.

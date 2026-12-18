@@ -3,6 +3,7 @@ import { Anton, Permanent_Marker, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { Providers } from "@/components/layout/Providers";
+import { getCatalog } from "@/lib/catalog-source";
 
 /** Masque l'écran d'ouverture avant le premier affichage s'il a déjà été vu dans la session. */
 const introScript = 'try{if(sessionStorage.getItem("tchakan-intro"))document.documentElement.dataset.intro="seen"}catch(e){}';
@@ -37,7 +38,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const catalog = await getCatalog();
   return (
     <html lang="fr" className={`${marker.variable} ${grotesk.variable} ${anton.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -46,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         {/* L'habillage du site (navbar, footer, panier…) est dans SiteChrome : (site)/layout.tsx et not-found.tsx.
             La page /maintenance s'affiche seule, sans cet habillage. */}
-        <Providers>{children}</Providers>
+        <Providers catalog={catalog}>{children}</Providers>
       </body>
     </html>
   );

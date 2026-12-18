@@ -43,5 +43,6 @@ export function ProductBadges({ product, className }: { product: Product; classN
 }
 
 export function categoryTone(slug: Product["category"]) {
-  return ({ casquettes: "mist", "t-shirts": "paper", hoodies: "sage", accessoires: "mist" } as const)[slug];
+  const tones: Record<string, "mist" | "paper" | "sage"> = { casquettes: "mist", "t-shirts": "paper", hoodies: "sage", accessoires: "mist" };
+  return tones[slug] ?? "mist";
 }

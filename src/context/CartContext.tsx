@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import { getProductById } from "@/lib/catalog";
+import { useCatalog } from "@/context/CatalogContext";
 import { isVariantAvailable, type VariantSelection } from "@/lib/variants";
 import type { Product } from "@/data/types";
 
@@ -41,7 +42,7 @@ type Action =
 export const lineKey = (i: Pick<StoredItem, "productId" | "size" | "color">) =>
   [i.productId, i.size ?? "-", i.color ?? "-"].join("|");
 
-const stockOf = (productId: string) => getProductById(productId)?.stock ?? 0;
+type StockOf = (productId: string) => number;
 const qtyOfProduct = (state: StoredItem[], productId: string, exceptKey?: string) =>
   state.filter((i) => i.productId === productId && lineKey(i) !== exceptKey).reduce((s, i) => s + i.quantity, 0);
 
@@ -50,7 +51,7 @@ const qtyOfProduct = (state: StoredItem[], productId: string, exceptKey?: string
  * - les variantes identiques sont regroupées (même produit + couleur + taille) ;
  * - la quantité totale d'un produit ne dépasse jamais son stock.
  */
-function reducer(state: StoredItem[], action: Action): StoredItem[] {
+function reducer(state: StoredItem[], action: Action, stockOf: StockOf): StoredItem[] {
   switch (action.type) {
     case "hydrate":
       return action.items;
@@ -131,7 +132,9 @@ function isStoredItem(x: unknown): x is StoredItem {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, dispatch] = useReducer(reducer, []);
+  const { products } = useCatalog();
+  const stockOf = useCallback<StockOf>((id) => getProductById(products, id)?.stock ?? 0, [products]);
+  const [items, dispatch] = useReducer((s: StoredItem[], a: Action) => reducer(s, a, stockOf), []);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState<CartContextValue["lastAdded"]>(null);
@@ -174,7 +177,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const out: CartLine[] = [];
     const used = new Map<string, number>();
     for (const i of items) {
-      const product = getProductById(i.productId);
+      const product = getProductById(products, i.productId);
       if (!product || product.stock <= 0) continue; // produit retiré ou épuisé
       const room = product.stock - (used.get(product.id) ?? 0);
       const quantity = Math.min(i.quantity, room);
@@ -183,7 +186,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       out.push({ ...i, quantity, key: lineKey(i), product, lineTotal: product.price * quantity });
     }
     return out;
-  }, [items]);
+  }, [items, products]);
 
   const groups = useMemo<CartGroup[]>(() => {
     const map = new Map<string, CartGroup>();
@@ -219,7 +222,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!item) return 1;
       return Math.max(1, stockOf(item.productId) - qtyOfProduct(items, item.productId, key));
     },
-    [items],
+    [items, stockOf],
   );
 
   const value: CartContextValue = {

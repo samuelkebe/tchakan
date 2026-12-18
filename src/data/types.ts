@@ -1,4 +1,5 @@
-export type CategorySlug = "casquettes" | "t-shirts" | "hoodies" | "accessoires";
+/** Slug de catégorie (ex. « casquettes ») : la liste vient du catalogue (API ou démo). */
+export type CategorySlug = string;
 
 export interface Category {
   slug: CategorySlug;
@@ -54,4 +55,9 @@ export interface Product {
   createdAt: string;
   /** true = donnée de démonstration à remplacer. */
   isDemo: boolean;
+  /**
+   * Catalogue de l'API uniquement : id de la variante pour chaque combinaison,
+   * clé `couleur|taille` (voir variantKey dans src/lib/variants.ts).
+   */
+  variantIds?: Record<string, number>;
 }

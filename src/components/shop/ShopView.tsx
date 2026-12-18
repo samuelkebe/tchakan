@@ -3,9 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { categories } from "@/data/categories";
-import type { CategorySlug } from "@/data/types";
-import { getPublishedProducts, searchProducts, sortByNewest } from "@/lib/catalog";
+import { searchProducts, sortByNewest } from "@/lib/catalog";
+import { useCatalog } from "@/context/CatalogContext";
 import { cn, formatPrice } from "@/lib/format";
 import { siteConfig } from "@/config/site";
 import { ProductGrid } from "./ProductGrid";
@@ -23,11 +22,11 @@ export function ShopView() {
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const all = useMemo(() => getPublishedProducts(), []);
-  const priceMin = Math.min(...all.map((p) => p.price));
-  const priceMax = Math.max(...all.map((p) => p.price));
+  const { products: all, categories } = useCatalog();
+  const priceMin = all.length ? Math.min(...all.map((p) => p.price)) : 0;
+  const priceMax = all.length ? Math.max(...all.map((p) => p.price)) : 0;
 
-  const category = (params.get("categorie") as CategorySlug | null) ?? null;
+  const category = params.get("categorie");
   const sort = (params.get("tri") as Sort | null) ?? "nouveautes";
   const urlQuery = params.get("q") ?? "";
 

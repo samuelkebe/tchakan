@@ -3,13 +3,16 @@
 import { MotionConfig } from "framer-motion";
 import { CartProvider } from "@/context/CartContext";
 import { IdentityRotationProvider } from "@/context/IdentityRotation";
+import { CatalogProvider, type CatalogValue } from "@/context/CatalogContext";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ catalog, children }: { catalog: CatalogValue; children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
-      <CartProvider>
-        <IdentityRotationProvider>{children}</IdentityRotationProvider>
-      </CartProvider>
+      <CatalogProvider value={catalog}>
+        <CartProvider>
+          <IdentityRotationProvider>{children}</IdentityRotationProvider>
+        </CartProvider>
+      </CatalogProvider>
     </MotionConfig>
   );
 }

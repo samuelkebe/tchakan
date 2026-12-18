@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { categories } from "@/data/categories";
 import { getProductsByCategory } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-source";
 import { Visual, type VisualTone } from "@/components/ui/Visual";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Brand";
@@ -11,7 +11,8 @@ const tones: VisualTone[] = ["forest", "mist", "ink", "sage"];
 /** Grille asymétrique : la première et la dernière carte sont plus hautes sur grand écran. */
 const layout = ["lg:row-span-2", "", "", "lg:col-start-2 lg:row-start-2"];
 
-export function CollectionSection({ title = "Explore nos collections", showHeading = true }: { title?: string; showHeading?: boolean }) {
+export async function CollectionSection({ title = "Explore nos collections", showHeading = true }: { title?: string; showHeading?: boolean }) {
+  const { categories, products } = await getCatalog();
   return (
     <section className="py-20 md:py-28" aria-labelledby={showHeading ? "collections-title" : undefined}>
       <div className="container-x">
@@ -27,7 +28,7 @@ export function CollectionSection({ title = "Explore nos collections", showHeadi
         )}
         <div className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:auto-rows-[18rem] lg:grid-cols-3">
           {categories.map((c, i) => {
-            const count = getProductsByCategory(c.slug).length;
+            const count = getProductsByCategory(products, c.slug).length;
             return (
               <Reveal key={c.slug} delay={i * 0.07} className={cn(layout[i], i === 3 && "lg:col-span-2")}>
                 <Link

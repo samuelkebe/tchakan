@@ -59,6 +59,21 @@ docker compose down -v         # arrêter et effacer la base
 
 Les valeurs (ports, identifiants, admin initial…) se surchargent dans un fichier `.env` à la racine (voir `.env.example`).
 
+### Site ↔ API
+
+Avec `TCHAKAN_API_URL` (ex. `http://localhost:8080`), le site lit le catalogue dans l'API
+(`/api/v1/public/categories` et `/products`, relus au plus toutes les 60 s) et enregistre chaque commande
+(`POST /api/v1/public/orders`) avant d'ouvrir WhatsApp avec le numéro de commande. Sans cette variable,
+il garde le catalogue de démonstration de `src/data` (déploiement Vercel actuel).
+
+```bash
+docker compose up -d db backend   # base + API
+npm run seed                      # charge le catalogue de démonstration dans l'API (admin du .env)
+npm run dev                       # site sur http://localhost:3000, avec TCHAKAN_API_URL=http://localhost:8080 dans .env
+```
+
+Les couleurs saisies dans le back-office prennent leur teinte dans `src/lib/colors.ts`.
+
 ## Déploiement (CI/CD)
 
 - **CD — Vercel** : le projet Vercel `tchakan` est relié au dépôt GitHub. Chaque push sur `main` est déployé en production automatiquement ; chaque autre branche ou pull request obtient une URL de prévisualisation. Si le build échoue, la version en ligne reste inchangée.

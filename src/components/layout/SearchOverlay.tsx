@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Search, X } from "lucide-react";
 import { searchProducts } from "@/lib/catalog";
+import { useCatalog } from "@/context/CatalogContext";
 import { formatPrice } from "@/lib/format";
 import { Visual } from "@/components/ui/Visual";
 
@@ -13,7 +14,8 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   const router = useRouter();
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => (q.trim() ? searchProducts(q).slice(0, 6) : []), [q]);
+  const { products } = useCatalog();
+  const results = useMemo(() => (q.trim() ? searchProducts(q, products).slice(0, 6) : []), [q, products]);
 
   useEffect(() => {
     if (!open) return;

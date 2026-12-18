@@ -41,7 +41,7 @@ export function groupOrderLines(lines: OrderLine[]) {
 }
 
 /** Génère le message de commande structuré (gras WhatsApp avec *…*), une ligne par variante. */
-export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo): string {
+export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo, orderNumber?: string): string {
   const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
 
   const items = groupOrderLines(lines)
@@ -75,7 +75,7 @@ export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo): s
   return [
     "Bonjour TCHAKAN !",
     "",
-    "Je souhaite passer une commande.",
+    orderNumber ? `Je souhaite passer la commande *n° ${orderNumber}*.` : "Je souhaite passer une commande.",
     "",
     items,
     "",
@@ -90,8 +90,22 @@ export function buildOrderMessage(lines: OrderLine[], customer: CustomerInfo): s
   ].join("\n");
 }
 
+/**
+ * Ouvre tout de suite un onglet vide, pendant le clic, pour qu'il ne soit pas bloqué :
+ * WhatsApp y est chargé une fois la commande enregistrée (voir CheckoutForm).
+ */
+export function openPendingWindow(): Window | null {
+  const win = window.open("", "_blank");
+  if (win) win.opener = null;
+  return win;
+}
+
 /** Ouvre WhatsApp dans un nouvel onglet (desktop) ou l'application (mobile). */
-export function openWhatsApp(url: string) {
+export function openWhatsApp(url: string, pending?: Window | null) {
+  if (pending && !pending.closed) {
+    pending.location.href = url;
+    return;
+  }
   // Pas de "noopener" dans les options : window.open renverrait toujours null
   // et l'on ne pourrait plus détecter un bloqueur de fenêtres.
   const win = window.open(url, "_blank");

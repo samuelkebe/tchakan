@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductBySlug, getPublishedProducts, getRelatedProducts } from "@/lib/catalog";
+import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-source";
 import { siteConfig } from "@/config/site";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { ProductGrid } from "@/components/shop/ProductGrid";
@@ -9,13 +10,9 @@ import { IdentitySpotlight } from "@/components/identity/IdentitySpotlight";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getPublishedProducts().map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = getProductBySlug((await getCatalog()).products, slug);
   if (!product) return { title: "Produit introuvable" };
   return {
     title: product.name,
@@ -31,10 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const { products } = await getCatalog();
+  const product = getProductBySlug(products, slug);
   if (!product) notFound();
 
-  const related = getRelatedProducts(product, 4);
+  const related = getRelatedProducts(products, product, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -43,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
     description: product.description,
     sku: product.id,
     brand: { "@type": "Brand", name: "TCHAKAN" },
-    image: product.images.map((i) => `${siteConfig.url}${i}`),
+    image: product.images.map((i) => (i.startsWith("http") ? i : `${siteConfig.url}${i}`)),
     offers: {
       "@type": "Offer",
       priceCurrency: siteConfig.currency.iso,
